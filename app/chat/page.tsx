@@ -15,6 +15,8 @@ import {
   Timestamp,
 } from "firebase/firestore";
 import ProfileDropdown from "@/components/ProfileDropdown";
+import ThemeToggle from "@/components/ThemeToggle";
+import { themeColors, useTheme } from "@/context/ThemeContext";
 import Link from "next/link";
 
 type Message = {
@@ -31,20 +33,8 @@ type Chat = {
   updatedAt: Timestamp;
 };
 
-const colors = {
-  bgPrimary: "#212121",
-  bgSecondary: "#171717",
-  bgTertiary: "#2f2f2f",
-  bgHover: "#3a3a3a",
-  border: "#3f3f3f",
-  textPrimary: "#ececec",
-  textSecondary: "#b4b4b4",
-  textMuted: "#8e8e8e",
-  accent: "#19c37d",
-  error: "#f87171",
-};
-
 export default function ChatPage() {
+  const { actualTheme } = useTheme();
   const [user, setUser] = useState<User | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -327,8 +317,15 @@ export default function ChatPage() {
       style={{
         height: "100vh",
         display: "flex",
-        backgroundColor: colors.bgPrimary,
-        color: colors.textPrimary,
+        backgroundImage: `
+          linear-gradient(rgba(0, 0, 0, ${actualTheme === 'dark' ? '0.3' : '0.1'}), rgba(0, 0, 0, ${actualTheme === 'dark' ? '0.3' : '0.1'})),
+          url('/cityscape-bg.png')
+        `,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "fixed",
+        color: themeColors.textPrimary,
         overflow: "hidden",
       }}
     >
@@ -337,7 +334,8 @@ export default function ChatPage() {
         style={{
           width: sidebarOpen ? "260px" : "0px",
           minWidth: sidebarOpen ? "260px" : "0px",
-          backgroundColor: colors.bgSecondary,
+          backgroundColor: themeColors.bgSecondaryTransparent,
+          backdropFilter: "blur(10px)",
           display: "flex",
           flexDirection: "column",
           transition: "all 0.3s ease",
@@ -366,11 +364,11 @@ export default function ChatPage() {
               alignItems: "center",
               justifyContent: "center",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
             title="Close sidebar"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={colors.textSecondary} strokeWidth="2">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={themeColors.textSecondary} strokeWidth="2">
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <path d="M9 3v18" />
             </svg>
@@ -387,11 +385,11 @@ export default function ChatPage() {
               alignItems: "center",
               justifyContent: "center",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
             title="New chat"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={colors.textSecondary} strokeWidth="2">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={themeColors.textSecondary} strokeWidth="2">
               <path d="M12 5v14M5 12h14" />
             </svg>
           </button>
@@ -406,11 +404,11 @@ export default function ChatPage() {
               gap: "8px",
               padding: "8px 12px",
               borderRadius: "8px",
-              backgroundColor: colors.bgTertiary,
-              border: `1px solid ${colors.border}`,
+              backgroundColor: themeColors.bgTertiary,
+              border: `1px solid ${themeColors.border}`,
             }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth="2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={themeColors.textMuted} strokeWidth="2">
               <circle cx="11" cy="11" r="8" />
               <path d="M21 21l-4.35-4.35" />
             </svg>
@@ -424,7 +422,7 @@ export default function ChatPage() {
                 backgroundColor: "transparent",
                 border: "none",
                 outline: "none",
-                color: colors.textPrimary,
+                color: themeColors.textPrimary,
                 fontSize: "14px",
               }}
             />
@@ -440,7 +438,7 @@ export default function ChatPage() {
                   alignItems: "center",
                 }}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth="2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={themeColors.textMuted} strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -457,7 +455,7 @@ export default function ChatPage() {
                 <div
                   style={{
                     fontSize: "12px",
-                    color: colors.textMuted,
+                    color: themeColors.textMuted,
                     padding: "8px 12px",
                     fontWeight: 500,
                   }}
@@ -475,13 +473,13 @@ export default function ChatPage() {
                       padding: "10px 12px",
                       borderRadius: "8px",
                       cursor: editingChatId === chat.id ? "default" : "pointer",
-                      backgroundColor: currentChatId === chat.id ? colors.bgTertiary : "transparent",
+                      backgroundColor: currentChatId === chat.id ? themeColors.bgTertiary : "transparent",
                       marginBottom: "2px",
                       transition: "background-color 0.15s",
                     }}
                     onMouseEnter={(e) => {
                       if (currentChatId !== chat.id) {
-                        e.currentTarget.style.backgroundColor = colors.bgHover;
+                        e.currentTarget.style.backgroundColor = themeColors.bgHover;
                       }
                       const actions = e.currentTarget.querySelector(".chat-actions") as HTMLElement;
                       if (actions) actions.style.opacity = "1";
@@ -508,11 +506,11 @@ export default function ChatPage() {
                         onClick={(e) => e.stopPropagation()}
                         style={{
                           flex: 1,
-                          backgroundColor: colors.bgPrimary,
-                          border: `1px solid ${colors.border}`,
+                          backgroundColor: themeColors.bgPrimary,
+                          border: `1px solid ${themeColors.border}`,
                           borderRadius: "4px",
                           padding: "4px 8px",
-                          color: colors.textPrimary,
+                          color: themeColors.textPrimary,
                           fontSize: "14px",
                           outline: "none",
                         }}
@@ -522,7 +520,7 @@ export default function ChatPage() {
                         <span
                           style={{
                             fontSize: "14px",
-                            color: colors.textPrimary,
+                            color: themeColors.textPrimary,
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",
@@ -551,11 +549,11 @@ export default function ChatPage() {
                               display: "flex",
                               alignItems: "center",
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgHover)}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgHover)}
                             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                             title="Rename chat"
                           >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={colors.textSecondary} strokeWidth="2">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={themeColors.textSecondary} strokeWidth="2">
                               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                             </svg>
@@ -575,7 +573,7 @@ export default function ChatPage() {
                             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                             title="Delete chat"
                           >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={colors.error} strokeWidth="2">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2">
                               <polyline points="3 6 5 6 21 6" />
                               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                             </svg>
@@ -590,14 +588,14 @@ export default function ChatPage() {
           )}
 
           {filteredChats.length === 0 && (
-            <div style={{ padding: "12px", fontSize: "14px", color: colors.textMuted, textAlign: "center" }}>
+            <div style={{ padding: "12px", fontSize: "14px", color: themeColors.textMuted, textAlign: "center" }}>
               {searchQuery ? "No chats found" : "No chats yet"}
             </div>
           )}
         </div>
 
         {/* Logout */}
-        <div style={{ padding: "8px", borderTop: `1px solid ${colors.bgTertiary}` }}>
+        <div style={{ padding: "8px", borderTop: `1px solid ${themeColors.bgTertiary}` }}>
           <button
             onClick={handleLogout}
             style={{
@@ -611,12 +609,12 @@ export default function ChatPage() {
               border: "none",
               cursor: "pointer",
               fontSize: "14px",
-              color: colors.textPrimary,
+              color: themeColors.textPrimary,
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={colors.textSecondary} strokeWidth="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={themeColors.textSecondary} strokeWidth="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />
@@ -633,7 +631,7 @@ export default function ChatPage() {
           display: "flex",
           flexDirection: "column",
           minWidth: 0,
-          backgroundColor: colors.bgPrimary,
+          backgroundColor: "transparent",
         }}
       >
         {/* Top Bar */}
@@ -644,7 +642,7 @@ export default function ChatPage() {
             alignItems: "center",
             padding: "0 16px",
             gap: "8px",
-            borderBottom: `1px solid ${colors.bgTertiary}`,
+            borderBottom: `1px solid ${themeColors.bgTertiary}`,
           }}
         >
           {!sidebarOpen && (
@@ -660,10 +658,10 @@ export default function ChatPage() {
                   display: "flex",
                   alignItems: "center",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={colors.textSecondary} strokeWidth="2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={themeColors.textSecondary} strokeWidth="2">
                   <rect x="3" y="3" width="18" height="18" rx="2" />
                   <path d="M9 3v18" />
                 </svg>
@@ -679,10 +677,10 @@ export default function ChatPage() {
                   display: "flex",
                   alignItems: "center",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={colors.textSecondary} strokeWidth="2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={themeColors.textSecondary} strokeWidth="2">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
               </button>
@@ -701,18 +699,19 @@ export default function ChatPage() {
               cursor: "pointer",
               fontSize: "14px",
               fontWeight: 500,
-              color: colors.textPrimary,
+              color: themeColors.textPrimary,
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
           >
             Nano
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth="2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={themeColors.textMuted} strokeWidth="2">
               <path d="M6 9l6 6 6-6" />
             </svg>
           </button>
 
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "8px" }}>
+            <ThemeToggle />
             <Link
               href="/profile/settings"
               style={{
@@ -722,10 +721,10 @@ export default function ChatPage() {
                 alignItems: "center",
                 textDecoration: "none",
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={colors.textSecondary} strokeWidth="2">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={themeColors.textSecondary} strokeWidth="2">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
@@ -752,18 +751,18 @@ export default function ChatPage() {
                   width: "48px",
                   height: "48px",
                   borderRadius: "50%",
-                  backgroundColor: "white",
+                  backgroundColor: "#ffffff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   marginBottom: "24px",
                 }}
               >
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="black">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="#000000">
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
                 </svg>
               </div>
-              <h1 style={{ fontSize: "28px", fontWeight: 600, color: "white", marginBottom: "32px" }}>
+              <h1 style={{ fontSize: "28px", fontWeight: 600, color: themeColors.textPrimary, marginBottom: "32px" }}>
                 What can I help with?
               </h1>
 
@@ -775,14 +774,14 @@ export default function ChatPage() {
                     style={{
                       padding: "10px 20px",
                       borderRadius: "24px",
-                      border: `1px solid ${colors.border}`,
+                      border: `1px solid ${themeColors.border}`,
                       backgroundColor: "transparent",
-                      color: colors.textPrimary,
+                      color: themeColors.textPrimary,
                       fontSize: "14px",
                       cursor: "pointer",
                       transition: "background-color 0.2s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                   >
                     {s}
@@ -799,10 +798,11 @@ export default function ChatPage() {
                       <div
                         style={{
                           maxWidth: "80%",
-                          backgroundColor: colors.bgTertiary,
+                          backgroundColor: themeColors.bgTertiaryTransparent,
+                          backdropFilter: "blur(8px)",
                           borderRadius: "20px",
                           padding: "12px 16px",
-                          color: colors.textPrimary,
+                          color: themeColors.textPrimary,
                         }}
                       >
                         {msg.content}
@@ -815,7 +815,7 @@ export default function ChatPage() {
                           width: "32px",
                           height: "32px",
                           borderRadius: "50%",
-                          backgroundColor: msg.error ? colors.error : colors.accent,
+                          backgroundColor: msg.error ? "#f87171" : themeColors.accent,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -837,7 +837,7 @@ export default function ChatPage() {
                       <div style={{ flex: 1 }}>
                         <div
                           style={{
-                            color: msg.error ? colors.error : colors.textPrimary,
+                            color: msg.error ? "#f87171" : themeColors.textPrimary,
                             lineHeight: 1.7,
                           }}
                         >
@@ -850,17 +850,17 @@ export default function ChatPage() {
                               marginTop: "12px",
                               padding: "8px 16px",
                               borderRadius: "8px",
-                              backgroundColor: colors.bgTertiary,
-                              border: `1px solid ${colors.border}`,
-                              color: colors.textPrimary,
+                              backgroundColor: themeColors.bgTertiary,
+                              border: `1px solid ${themeColors.border}`,
+                              color: themeColors.textPrimary,
                               fontSize: "14px",
                               cursor: "pointer",
                               display: "flex",
                               alignItems: "center",
                               gap: "8px",
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.bgHover)}
-                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = colors.bgTertiary)}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgHover)}
+                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = themeColors.bgTertiary)}
                           >
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <polyline points="23 4 23 10 17 10" />
@@ -883,7 +883,7 @@ export default function ChatPage() {
                       width: "32px",
                       height: "32px",
                       borderRadius: "50%",
-                      backgroundColor: colors.accent,
+                      backgroundColor: themeColors.accent,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -894,14 +894,14 @@ export default function ChatPage() {
                       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
                     </svg>
                   </div>
-                  <div style={{ flex: 1, color: colors.textPrimary, lineHeight: 1.7 }}>
+                  <div style={{ flex: 1, color: themeColors.textPrimary, lineHeight: 1.7 }}>
                     {streamingContent}
                     <span className="cursor-blink">▊</span>
                   </div>
                 </div>
               )}
 
-              {/* Loading indicator (before streaming starts) */}
+              {/* Loading indicator */}
               {isLoading && !streamingContent && (
                 <div style={{ display: "flex", gap: "16px", marginBottom: "24px" }}>
                   <div
@@ -909,7 +909,7 @@ export default function ChatPage() {
                       width: "32px",
                       height: "32px",
                       borderRadius: "50%",
-                      backgroundColor: colors.accent,
+                      backgroundColor: themeColors.accent,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -938,9 +938,10 @@ export default function ChatPage() {
           <div style={{ maxWidth: "768px", margin: "0 auto" }}>
             <div
               style={{
-                backgroundColor: colors.bgTertiary,
+                backgroundColor: themeColors.bgTertiaryTransparent,
+                backdropFilter: "blur(10px)",
                 borderRadius: "24px",
-                border: `1px solid ${colors.border}`,
+                border: `1px solid ${themeColors.border}`,
                 display: "flex",
                 alignItems: "flex-end",
               }}
@@ -951,7 +952,7 @@ export default function ChatPage() {
                   backgroundColor: "transparent",
                   border: "none",
                   cursor: "pointer",
-                  color: colors.textSecondary,
+                  color: themeColors.textSecondary,
                   display: "flex",
                   alignItems: "center",
                 }}
@@ -977,7 +978,7 @@ export default function ChatPage() {
                   border: "none",
                   padding: "12px 8px",
                   fontSize: "15px",
-                  color: colors.textPrimary,
+                  color: themeColors.textPrimary,
                   resize: "none",
                   outline: "none",
                   minHeight: "24px",
@@ -992,8 +993,8 @@ export default function ChatPage() {
                   padding: "8px",
                   margin: "8px",
                   borderRadius: "50%",
-                  backgroundColor: !input.trim() || isLoading ? "#676767" : "white",
-                  color: !input.trim() || isLoading ? "#424242" : "black",
+                  backgroundColor: !input.trim() || isLoading ? "#676767" : "#ffffff",
+                  color: !input.trim() || isLoading ? "#424242" : "#000000",
                   border: "none",
                   cursor: !input.trim() || isLoading ? "not-allowed" : "pointer",
                   display: "flex",
@@ -1017,7 +1018,7 @@ export default function ChatPage() {
                 )}
               </button>
             </div>
-            <p style={{ textAlign: "center", fontSize: "12px", color: colors.textMuted, marginTop: "12px" }}>
+            <p style={{ textAlign: "center", fontSize: "12px", color: themeColors.textMuted, marginTop: "12px" }}>
               Nano can make mistakes. Check important info.
             </p>
           </div>
@@ -1025,6 +1026,23 @@ export default function ChatPage() {
       </main>
 
       <style jsx global>{`
+        ::placeholder {
+          color: ${themeColors.textMuted};
+        }
+        .bounce-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background-color: ${themeColors.textMuted};
+          animation: bounce 1s infinite;
+        }
+        .cursor-blink {
+          animation: blink 1s infinite;
+          margin-left: 2px;
+        }
+        .spin-icon {
+          animation: spin 1s linear infinite;
+        }
         @keyframes bounce {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-4px); }
@@ -1037,23 +1055,6 @@ export default function ChatPage() {
           0%, 50% { opacity: 1; }
           51%, 100% { opacity: 0; }
         }
-        .bounce-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background-color: ${colors.textMuted};
-          animation: bounce 1s infinite;
-        }
-        .spin-icon {
-          animation: spin 1s linear infinite;
-        }
-        .cursor-blink {
-          animation: blink 1s infinite;
-          margin-left: 2px;
-        }
-        ::placeholder {
-          color: ${colors.textMuted};
-        }
         ::-webkit-scrollbar {
           width: 8px;
         }
@@ -1061,11 +1062,11 @@ export default function ChatPage() {
           background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-          background: #4f4f4f;
+          background: ${themeColors.textMuted};
           border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-          background: #5f5f5f;
+          background: ${themeColors.textSecondary};
         }
       `}</style>
     </div>

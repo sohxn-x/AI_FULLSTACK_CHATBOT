@@ -3,26 +3,17 @@
 import { useState, useEffect } from "react";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, User, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
+import { useTheme, themeColors } from "@/context/ThemeContext";
 import Link from "next/link";
-
-const colors = {
-  bgPrimary: "#212121",
-  bgTertiary: "#2f2f2f",
-  bgHover: "#3a3a3a",
-  border: "#3f3f3f",
-  textPrimary: "#ececec",
-  textSecondary: "#b4b4b4",
-  textMuted: "#8e8e8e",
-};
 
 type SettingsTab = "general" | "security" | "data" | "about";
 
 export default function SettingsPage() {
   const [user, setUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState<SettingsTab>("general");
-  const [theme, setTheme] = useState<"dark" | "light" | "system">("dark");
   const [language, setLanguage] = useState("en");
   const [chatHistoryEnabled, setChatHistoryEnabled] = useState(true);
+  const { theme, setTheme } = useTheme();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -36,20 +27,14 @@ export default function SettingsPage() {
       setUser(currentUser);
     });
 
-    const savedTheme = localStorage.getItem("nano-theme") as "dark" | "light" | "system";
     const savedLanguage = localStorage.getItem("nano-language");
     const savedChatHistory = localStorage.getItem("nano-chat-history");
 
-    if (savedTheme) setTheme(savedTheme);
     if (savedLanguage) setLanguage(savedLanguage);
     if (savedChatHistory !== null) setChatHistoryEnabled(savedChatHistory === "true");
 
     return () => unsubscribe();
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem("nano-theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     localStorage.setItem("nano-language", language);
@@ -120,19 +105,19 @@ export default function SettingsPage() {
 
   const inputStyle: React.CSSProperties = {
     width: "100%",
-    backgroundColor: colors.bgPrimary,
-    border: `1px solid ${colors.border}`,
+    backgroundColor: themeColors.bgPrimary,
+    border: `1px solid ${themeColors.border}`,
     borderRadius: "12px",
     padding: "12px 16px",
     fontSize: "15px",
-    color: colors.textPrimary,
+    color: themeColors.textPrimary,
     outline: "none",
   };
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: colors.bgPrimary, color: "white" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: themeColors.bgPrimary, color: themeColors.textPrimary }}>
       {/* Header */}
-      <header style={{ borderBottom: `1px solid ${colors.border}` }}>
+      <header style={{ borderBottom: `1px solid ${themeColors.border}` }}>
         <div
           style={{
             maxWidth: "1024px",
@@ -149,7 +134,7 @@ export default function SettingsPage() {
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              color: colors.textSecondary,
+              color: themeColors.textSecondary,
               textDecoration: "none",
             }}
           >
@@ -184,8 +169,8 @@ export default function SettingsPage() {
                       cursor: "pointer",
                       fontSize: "14px",
                       fontWeight: 500,
-                      backgroundColor: activeTab === tab.id ? colors.bgTertiary : "transparent",
-                      color: activeTab === tab.id ? "white" : colors.textMuted,
+                      backgroundColor: activeTab === tab.id ? themeColors.bgTertiary : "transparent",
+                      color: activeTab === tab.id ? themeColors.textPrimary : themeColors.textMuted,
                     }}
                   >
                     <span>{tab.icon}</span>
@@ -204,9 +189,9 @@ export default function SettingsPage() {
                 <h2 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "24px" }}>General Settings</h2>
 
                 {/* Theme */}
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
                   <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "4px" }}>Theme</h3>
-                  <p style={{ fontSize: "14px", color: colors.textMuted, marginBottom: "16px" }}>
+                  <p style={{ fontSize: "14px", color: themeColors.textMuted, marginBottom: "16px" }}>
                     Choose how Nano looks to you
                   </p>
                   <div style={{ display: "flex", gap: "12px" }}>
@@ -221,8 +206,8 @@ export default function SettingsPage() {
                           fontSize: "14px",
                           fontWeight: 500,
                           cursor: "pointer",
-                          backgroundColor: theme === t ? "white" : colors.border,
-                          color: theme === t ? "black" : colors.textPrimary,
+                          backgroundColor: theme === t ? "#ffffff" : themeColors.border,
+                          color: theme === t ? "#000000" : themeColors.textPrimary,
                         }}
                       >
                         {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -232,9 +217,9 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Language */}
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
                   <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "4px" }}>Language</h3>
-                  <p style={{ fontSize: "14px", color: colors.textMuted, marginBottom: "16px" }}>
+                  <p style={{ fontSize: "14px", color: themeColors.textMuted, marginBottom: "16px" }}>
                     Select your preferred language
                   </p>
                   <select
@@ -255,11 +240,11 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Chat History Toggle */}
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div>
                       <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "4px" }}>Chat History</h3>
-                      <p style={{ fontSize: "14px", color: colors.textMuted }}>
+                      <p style={{ fontSize: "14px", color: themeColors.textMuted }}>
                         Save your chat history for future reference
                       </p>
                     </div>
@@ -271,7 +256,7 @@ export default function SettingsPage() {
                         borderRadius: "14px",
                         border: "none",
                         cursor: "pointer",
-                        backgroundColor: chatHistoryEnabled ? "#8b5cf6" : colors.border,
+                        backgroundColor: chatHistoryEnabled ? "#8b5cf6" : themeColors.border,
                         position: "relative",
                         transition: "background-color 0.2s",
                       }}
@@ -300,9 +285,9 @@ export default function SettingsPage() {
                 <h2 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "24px" }}>Security</h2>
 
                 {/* Change Password */}
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
                   <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "4px" }}>Change Password</h3>
-                  <p style={{ fontSize: "14px", color: colors.textMuted, marginBottom: "24px" }}>
+                  <p style={{ fontSize: "14px", color: themeColors.textMuted, marginBottom: "24px" }}>
                     Update your password to keep your account secure
                   </p>
 
@@ -340,7 +325,7 @@ export default function SettingsPage() {
 
                   <form onSubmit={handleChangePassword}>
                     <div style={{ marginBottom: "16px" }}>
-                      <label style={{ display: "block", fontSize: "14px", fontWeight: 500, color: colors.textPrimary, marginBottom: "8px" }}>
+                      <label style={{ display: "block", fontSize: "14px", fontWeight: 500, color: themeColors.textPrimary, marginBottom: "8px" }}>
                         Current Password
                       </label>
                       <input
@@ -353,7 +338,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div style={{ marginBottom: "16px" }}>
-                      <label style={{ display: "block", fontSize: "14px", fontWeight: 500, color: colors.textPrimary, marginBottom: "8px" }}>
+                      <label style={{ display: "block", fontSize: "14px", fontWeight: 500, color: themeColors.textPrimary, marginBottom: "8px" }}>
                         New Password
                       </label>
                       <input
@@ -366,7 +351,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div style={{ marginBottom: "24px" }}>
-                      <label style={{ display: "block", fontSize: "14px", fontWeight: 500, color: colors.textPrimary, marginBottom: "8px" }}>
+                      <label style={{ display: "block", fontSize: "14px", fontWeight: 500, color: themeColors.textPrimary, marginBottom: "8px" }}>
                         Confirm New Password
                       </label>
                       <input
@@ -405,16 +390,16 @@ export default function SettingsPage() {
                 <h2 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "24px" }}>Data Controls</h2>
 
                 {/* Export Data */}
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
                   <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "4px" }}>Export Your Data</h3>
-                  <p style={{ fontSize: "14px", color: colors.textMuted, marginBottom: "16px" }}>
+                  <p style={{ fontSize: "14px", color: themeColors.textMuted, marginBottom: "16px" }}>
                     Download a copy of your data including chat history and settings
                   </p>
                   <button
                     style={{
                       padding: "10px 16px",
-                      backgroundColor: colors.border,
-                      color: colors.textPrimary,
+                      backgroundColor: themeColors.border,
+                      color: themeColors.textPrimary,
                       border: "none",
                       borderRadius: "12px",
                       fontSize: "14px",
@@ -427,9 +412,9 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Clear Chat History */}
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
                   <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "4px" }}>Clear Chat History</h3>
-                  <p style={{ fontSize: "14px", color: colors.textMuted, marginBottom: "16px" }}>
+                  <p style={{ fontSize: "14px", color: themeColors.textMuted, marginBottom: "16px" }}>
                     Permanently delete all your chat history. This action cannot be undone.
                   </p>
                   <button
@@ -451,7 +436,7 @@ export default function SettingsPage() {
                 {/* Delete Account */}
                 <div
                   style={{
-                    backgroundColor: colors.bgTertiary,
+                    backgroundColor: themeColors.bgTertiary,
                     borderRadius: "16px",
                     padding: "24px",
                     border: "1px solid rgba(127, 29, 29, 0.3)",
@@ -460,7 +445,7 @@ export default function SettingsPage() {
                   <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "4px", color: "#f87171" }}>
                     Delete Account
                   </h3>
-                  <p style={{ fontSize: "14px", color: colors.textMuted, marginBottom: "16px" }}>
+                  <p style={{ fontSize: "14px", color: themeColors.textMuted, marginBottom: "16px" }}>
                     Permanently delete your account and all associated data. This action cannot be undone.
                   </p>
                   <button
@@ -486,7 +471,7 @@ export default function SettingsPage() {
               <div>
                 <h2 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "24px" }}>About Nano</h2>
 
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "16px", marginBottom: "24px" }}>
                     <div
                       style={{
@@ -505,28 +490,28 @@ export default function SettingsPage() {
                     </div>
                     <div>
                       <h3 style={{ fontSize: "18px", fontWeight: 600 }}>Nano</h3>
-                      <p style={{ fontSize: "14px", color: colors.textMuted }}>Version 1.0.0</p>
+                      <p style={{ fontSize: "14px", color: themeColors.textMuted }}>Version 1.0.0</p>
                     </div>
                   </div>
 
-                  <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: "16px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${colors.border}` }}>
-                      <span style={{ color: colors.textMuted }}>Build</span>
-                      <span style={{ color: colors.textPrimary }}>2024.01.28</span>
+                  <div style={{ borderTop: `1px solid ${themeColors.border}`, paddingTop: "16px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${themeColors.border}` }}>
+                      <span style={{ color: themeColors.textMuted }}>Build</span>
+                      <span style={{ color: themeColors.textPrimary }}>2024.01.28</span>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${colors.border}` }}>
-                      <span style={{ color: colors.textMuted }}>Model</span>
-                      <span style={{ color: colors.textPrimary }}>Nano AI (Phi3)</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${themeColors.border}` }}>
+                      <span style={{ color: themeColors.textMuted }}>Model</span>
+                      <span style={{ color: themeColors.textPrimary }}>Nano AI (Phi3)</span>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0" }}>
-                      <span style={{ color: colors.textMuted }}>Environment</span>
-                      <span style={{ color: colors.textPrimary }}>Production</span>
+                      <span style={{ color: themeColors.textMuted }}>Environment</span>
+                      <span style={{ color: themeColors.textPrimary }}>Production</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Links */}
-                <div style={{ backgroundColor: colors.bgTertiary, borderRadius: "16px", padding: "24px" }}>
+                <div style={{ backgroundColor: themeColors.bgTertiary, borderRadius: "16px", padding: "24px" }}>
                   <h3 style={{ fontSize: "16px", fontWeight: 500, marginBottom: "16px" }}>Legal</h3>
                   {["Terms of Service", "Privacy Policy", "Open Source Licenses"].map((item) => (
                     <Link
@@ -537,13 +522,13 @@ export default function SettingsPage() {
                         alignItems: "center",
                         justifyContent: "space-between",
                         padding: "12px 0",
-                        color: colors.textPrimary,
+                        color: themeColors.textPrimary,
                         textDecoration: "none",
-                        borderBottom: `1px solid ${colors.border}`,
+                        borderBottom: `1px solid ${themeColors.border}`,
                       }}
                     >
                       <span>{item}</span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth="2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={themeColors.textMuted} strokeWidth="2">
                         <polyline points="9 18 15 12 9 6" />
                       </svg>
                     </Link>
@@ -556,8 +541,8 @@ export default function SettingsPage() {
       </main>
 
       <style jsx global>{`
-        ::placeholder { color: ${colors.textMuted}; }
-        select option { background-color: ${colors.bgTertiary}; color: ${colors.textPrimary}; }
+        ::placeholder { color: ${themeColors.textMuted}; }
+        select option { background-color: ${themeColors.bgTertiary}; color: ${themeColors.textPrimary}; }
       `}</style>
     </div>
   );
